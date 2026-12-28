@@ -1,46 +1,136 @@
-<!DOCTYPE HTML>
-<html>
-
+<!DOCTYPE html>
+<html lang="en">
 <head>
-  <title>Sébastien Le Bihan - Astrophysics Student</title>
-  <meta name="description" content="Sébastien Le Bihan's personal web page showcasing his work as an astrophysics student" />
-  <meta name="keywords" content="Sébastien Le Bihan, astrophysics, student, research, personal website" />
-  <meta http-equiv="content-type" content="text/html; charset=UTF-8" />
-  <link rel="stylesheet" type="text/css" href="style/style.css" title="style" />
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Sébastien Le Bihan, high-energy astrophysics</title>
+<meta name="description" content="Sébastien Le Bihan is a PhD student at APC, Paris. He models particle acceleration, gamma rays and neutrinos from the surroundings of supermassive black holes.">
+<link rel="canonical" href="https://sebastienlebihan.github.io/">
+<meta property="og:title" content="Sébastien Le Bihan, high-energy astrophysics">
+<meta property="og:description" content="Particle acceleration, gamma rays and neutrinos from the surroundings of supermassive black holes.">
+<meta name="theme-color" content="#004E7C">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' fill='%23004E7C'/%3E%3Cpath d='M2 20c7-14 12 8 18-3s7-6 10-5' fill='none' stroke='%239AD0F0' stroke-width='2.5'/%3E%3Ccircle cx='20' cy='17' r='4' fill='%23F0E442'/%3E%3C/svg%3E">
+<link rel="stylesheet" href="style.css">
 </head>
-
 <body>
-  <div id="main">
-    <div id="header">
-      <div id="logo">
-        <div id="logo_text">
-          <h1><a href="index.html">Sébastien<span class="logo_colour"> Le Bihan</span></a></h1>
-          <h2>Personal Website - Astrophysics Student</h2>
-        </div>
-      </div>
-      <div id="menubar">
-        <ul id="menu">
-          <li class="selected"><a href="index.html">Home</a></li>
-          <li><a href="examples.html">Research</a></li>
-          <li><a href="another_page.html">CV</a></li>
-          <li><a href="contact.html">Contact</a></li>
-        </ul>
-      </div>
-    </div>
-    <div id="site_content">
-      <div class="sidebar">
-      </div>
-      <div id="content">
-        <h1>Welcome to My Personal Website</h1>
-        <p>Hello! I am Sébastien Le Bihan and I am currently pursuing my PhD in Universe Sciences at AstroParticule et Cosmologie. This website is dedicated to presenting my academic journey and my research work.</p>
-        <p>Feel free to reach out through the contact page.</p>
-        <h2>About Me</h2>
-        <p>Before my PhD I completed my studies in astrophysics, focusing on theoretical and numerical astrophysics. My favorite topics are mulimessenger astrophysic, astrophysical plasmas, high-energy astrophysic and compact objects environment such as Active Galactic Nuclei.</p>
-      </div>
-    </div>
-    <div id="footer">
-      Copyright &copy; Sébastien Le Bihan | <a href="http://validator.w3.org/check?uri=referer">HTML5</a> | <a href="http://jigsaw.w3.org/css-validator/check/referer">CSS</a> | <a href="http://www.html5webtemplates.co.uk">Free CSS Templates</a>
-    </div>
+<a class="skip" href="#research">Skip to content</a>
+
+<header class="hero">
+  <nav aria-label="Main">
+    <a href="#research">Research</a>
+    <a href="#publications">Publications</a>
+    <a href="#cv">CV</a>
+    <a href="#contact">Contact</a>
+  </nav>
+  <div class="intro">
+    <h1>Sébastien<br>Le Bihan</h1>
+    <p>I study how turbulent plasmas around supermassive black holes accelerate particles, and the neutrinos and gamma rays those particles leave behind.</p>
+    <p class="post">PhD student, Theory group, <a href="https://apc.u-paris.fr/">AstroParticule et Cosmologie</a>, Université Paris Cité and CNRS</p>
   </div>
+  <figure>
+    <canvas id="field" role="img" aria-label="Animated drawing of magnetic field lines with charged particles moving along them. The particles brighten as they gain energy."></canvas>
+    <figcaption>
+      <div class="controls">
+        <label for="amp">Turbulence strength, <i>δB</i>/<i>B</i><sub>0</sub></label>
+        <input id="amp" type="range" min="0" max="3" step="0.1" value="1.2">
+        <output id="ampv" for="amp">1.2</output>
+        <button id="play" type="button">Pause</button>
+      </div>
+      <p>Particles follow the lines of a synthetic 2D magnetic field and turn from blue to yellow as they gain energy. Stronger turbulence accelerates them faster. This is a sketch, not a simulation from the papers.</p>
+    </figcaption>
+  </figure>
+</header>
+
+<main>
+<section id="research">
+  <h2>Research</h2>
+  <div class="body prose">
+    <h3>Neutrinos from black hole coronae</h3>
+    <p>IceCube sees TeV neutrinos coming from nearby Seyfert galaxies such as NGC 1068. A natural birthplace is the corona, the hot, magnetized plasma close to the black hole. I couple stochastic acceleration in turbulence to the radiative solver AM3, so that protons, photons and neutrinos evolve together. For standard coronal parameters, the model reproduces the neutrino signal of NGC 1068.</p>
+    <h3>Where the gamma rays come from</h3>
+    <p>The same turbulence also accelerates electrons. Combining kinetic simulations with hadronic cascades, and taking NGC 4151 as a case study, we find that these electrons dominate the MeV band. The COSI mission may be able to detect them.</p>
+    <h3>Orphan flares in blazars</h3>
+    <p>In December 2013 the blazar 3C 279 flared in gamma rays with almost no change in visible light. We explain this with a plasma blob that accelerates while crossing the broad-line region of the galaxy, so the light it scatters changes along the way.</p>
+  </div>
+</section>
+
+<section id="publications">
+  <h2>Publications</h2>
+  <div class="body">
+    <ol class="pubs">
+      <li>
+        <h3>Gamma Rays from Black Hole Coronae: Disentangling the Leptonic and Hadronic Contributions</h3>
+        <p>S. Le Bihan, D. Grošelj, M. Lemoine</p>
+        <p><i>The Astrophysical Journal Letters</i>, 2026. <a href="https://doi.org/10.3847/2041-8213/aece70">Journal</a> <a href="https://arxiv.org/abs/2610.09676">arXiv:2610.09676</a></p>
+      </li>
+      <li>
+        <h3>Blazar flares from plasma blobs crossing the broad-line region</h3>
+        <p>S. Le Bihan, A. Dmytriiev, A. Zech</p>
+        <p><i>Journal of High Energy Astrophysics</i> 53, 100629, 2026. <a href="https://doi.org/10.1016/j.jheap.2026.100629">Journal</a> <a href="https://arxiv.org/abs/2604.27649">arXiv:2604.27649</a></p>
+      </li>
+      <li>
+        <h3>Self-consistent modelling of neutrino production in turbulent black hole coronae</h3>
+        <p>S. Le Bihan, M. Lemoine, F. Rieger</p>
+        <p><i>Astronomy &amp; Astrophysics</i> 712, A218, 2026. <a href="https://arxiv.org/abs/2603.27749">arXiv:2603.27749</a></p>
+      </li>
+      <li>
+        <h3>An orphan flare from a plasma blob crossing the broad-line region?</h3>
+        <p>S. Le Bihan, A. Dmytriiev, A. Zech</p>
+        <p>Proceedings of the 8th Heidelberg International Symposium on High-Energy Gamma-Ray Astronomy, 2025. <a href="https://arxiv.org/abs/2501.14074">arXiv:2501.14074</a> <a href="https://indico.ict.inaf.it/event/2661/contributions/19117/attachments/8632/17798/118_Zech.pdf">Poster</a></p>
+      </li>
+    </ol>
+    <p class="also">Full lists on <a href="https://inspirehep.net/authors/3138787">INSPIRE</a> and <a href="https://scholar.google.com/citations?user=0pJvIJMAAAAJ">Google Scholar</a>.</p>
+  </div>
+</section>
+
+<section id="cv">
+  <h2>CV</h2>
+  <div class="body">
+    <h3>Research</h3>
+    <dl>
+      <dt>2025–2028</dt><dd><b>PhD, APC, Paris.</b> Multimessengers from magnetized turbulent plasmas in extreme environments. Supervised by Martin Lemoine.</dd>
+      <dt>2025</dt><dd><b>Internship, APC, Paris.</b> Particle acceleration and emission in turbulent plasma around supermassive black holes, with Martin Lemoine.</dd>
+      <dt>2024</dt><dd><b>Internship, LUTh, Paris Observatory.</b> Flares in the jets of active galactic nuclei, with Andreas Zech and Anton Dmytriiev.</dd>
+      <dt>2023</dt><dd><b>Internship, GEPI, Paris Observatory.</b> Distances and masses of spiral galaxies from the HI line, with Wim van Driel and Jean-Michel Martin.</dd>
+      <dt>2022</dt><dd><b>Internship, LUTh, Paris Observatory.</b> Optics of a gamma-ray telescope and emission models of active galactic nuclei, with Hélène Sol.</dd>
+    </dl>
+    <h3>Education</h3>
+    <dl>
+      <dt>2024–2025</dt><dd><b>Master 2, Astronomy, Astrophysics and Space Engineering,</b> Paris Observatory – PSL. Highest honors, ranked 3rd of 40.</dd>
+      <dt>2023–2024</dt><dd><b>Master 1, Universe Sciences and Space Technologies,</b> Paris Observatory – PSL. Highest honors.</dd>
+      <dt>2022–2023</dt><dd><b>Bachelor, Applied Mathematics,</b> Université Paris Dauphine – PSL, physics option. Honors.</dd>
+      <dt>2020–2023</dt><dd><b>CPES, Mathematics and Physics,</b> Université PSL and Lycée Henri-IV. Honors.</dd>
+    </dl>
+    <h3>Talks and posters</h3>
+    <dl>
+      <dt>2026</dt><dd><b>Seminar, Institut d’Astrophysique de Paris.</b> Self-consistent modelling of neutrino production in turbulent black hole coronae.</dd>
+      <dt>2024</dt><dd><b>Poster, 8th Heidelberg Symposium on High-Energy Gamma-Ray Astronomy, Milan.</b> An orphan flare from a plasma blob crossing the broad-line region?</dd>
+    </dl>
+    <h3>Teaching and service</h3>
+    <dl>
+      <dt>2026–2028</dt><dd><b>PhD student representative,</b> APC.</dd>
+      <dt>Ongoing</dt><dd><b>Early Career Researchers Advisory Committee,</b> European Astronomical Society.</dd>
+      <dt>Ongoing</dt><dd><b>Organizing team, Elbereth,</b> the conference of astronomy PhD students in the Paris region.</dd>
+      <dt>Ongoing</dt><dd><b>Teaching, IUT Paris Pajol.</b> Computing and data processing, practical classes.</dd>
+      <dt>2021–2023</dt><dd><b>Mathematics tutor,</b> CPES – PSL, for first-year students.</dd>
+    </dl>
+    <h3>Skills and interests</h3>
+    <dl>
+      <dt>Code</dt><dd>Python, C++, C, Fortran, LaTeX, Arduino</dd>
+      <dt>Languages</dt><dd>French (native), English (C1), Spanish (B1)</dd>
+      <dt>Elsewhere</dt><dd>Flute, horse riding, tennis, basketball</dd>
+    </dl>
+  </div>
+</section>
+</main>
+
+<footer id="contact">
+  <h2>Contact</h2>
+  <div class="body">
+    <p class="mail"><a href="mailto:lebihan@apc.in2p3.fr">lebihan@apc.in2p3.fr</a></p>
+    <p>Laboratoire AstroParticule et Cosmologie, Université Paris Cité, Paris, France</p>
+  </div>
+</footer>
+<script src="field.js"></script>
 </body>
 </html>
