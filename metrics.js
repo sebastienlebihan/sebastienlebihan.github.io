@@ -86,7 +86,7 @@
       .then(function (d) { return d.hits.hits.map(function (x) { return x.metadata; }); });
   }
   if (!window.fetch) return;
-  get('a ' + box.dataset.author, 'control_number,arxiv_eprints.value,citation_count').then(function (recs) {
+  get('a ' + box.dataset.author, 'control_number,arxiv_eprints.value,citation_count,authors.ids').then(function (recs) {
     if (!recs.length) return;
     var cited = recs.filter(function (m) { return m.citation_count; });
     // dates of the citing papers, one paper at a time to stay under INSPIRE's rate limit
@@ -99,6 +99,9 @@
     }, Promise.resolve([])).then(function (all) {
       var counts = recs.map(function (m) { return m.citation_count || 0; }).sort(function (a, b) { return b - a; });
       set('m-papers', recs.length);
+      set('m-first', recs.filter(function (m) { // is the first listed author this INSPIRE profile?
+        return (((m.authors || [])[0] || {}).ids || []).some(function (i) { return i.value === box.dataset.author; });
+      }).length);
       set('m-cites', counts.reduce(function (a, b) { return a + b; }, 0));
       set('m-h', counts.filter(function (c, i) { return c > i; }).length);
       recs.forEach(function (m) {
