@@ -2,10 +2,14 @@
 
    Units: lengths in RS (Schwarzschild radius) and times in RS/c on the grid; protons and rays use box units.
 
+   Space-time: Schwarzschild in Painleve-Gullstrand coordinates. Space is flat but falls inwards at
+   u = r^(-1/2) (units RS = c = 1), so light moves at n - u r^ : nothing can move outwards inside r = 1.
+
    Plasma flow (prescribed): rotation at the Keplerian rate c sqrt(1/2) r^(-3/2), inflow at ALPHA times the
-   orbital speed as in a hot, thick flow; inside the last stable orbit (3 RS) a geodesic plunge, written in
-   ingoing Eddington-Finkelstein time so that it crosses the horizon. Turbulence: eddies of random size,
-   sign and lifetime, carried around by the mean flow. Speeds stay below c.
+   orbital speed as in a hot, thick flow; inside the last stable orbit (3 RS) a geodesic plunge. Turbulence: eddies of random size,
+   sign and lifetime, born outside 3 RS and carried around by the mean flow; they fade as ((r - 1) / 2)^2
+   inside 3 RS, where the plunge leaves turbulence no time to develop. Speeds stay below c
+   in the local free-falling frame.
 
    Magnetic field: B = curl(A z) in the page. A solves the induction equation on a polar grid,
      dA/dt = - v.grad(A) + eta lap(A) + s
@@ -14,14 +18,17 @@
    The electric field is E = -dA/dt = -(v x B)z - eta lap(A) - s: Faraday's law holds, and protons drift with
    the plasma at E x B / B^2.
 
-   Protons: dp/dt = q(E + v x B), ultra-relativistic, Boris scheme. E does all the work.
+   Protons: ultra-relativistic, H = |p| - u p_r, so
+     dx/dt = p/|p| - u r^,   dp/dt = q(E + dx/dt x B) + r^(-3/2) [p - 3/2 p_r r^]
+   with p measured in the local free-falling frame. In the plane this is the exact geodesic plus the exact
+   Lorentz force; the momentum along z feels no gravity, as the field is taken to be uniform along z.
+   Boris scheme, with a half kick of gravity on each side.
    Above ln(p/p0) = ETH a proton interacts with ambient light at a mean rate RATE, losing a fraction KAPPA of
    its momentum to one photon and one neutrino (in reality: pi0 gives photons, pi+ gives neutrinos).
    The photon is absorbed after a mean path LGG; the neutrino leaves, or falls into the hole.
    Photons and neutrinos follow null geodesics of the Schwarzschild metric (exact path shape).
 
-   Not included: feedback of the field and of the protons on the flow, space-time curvature in the induction
-   equation and for protons, spin, other radiative losses. Larmor radii are exaggerated.
+   Not included: feedback of the field and of the protons on the flow, spin, other radiative losses. Larmor radii are exaggerated.
    Thin ring: photon sphere, 1.5 RS. */
 (function () {
   var cv = document.getElementById('field'), ctx = cv.getContext('2d');
@@ -37,7 +44,8 @@
   // ---- grid: uniform in ln r and phi
   var NR = 100, NP = 200, RMAX = 22, DS = Math.log(RMAX) / (NR - 1), DP = 2 * Math.PI / NP, N = NR * NP;
   var A = new Float32Array(N), A2 = new Float32Array(N), psi = new Float32Array(N), src = new Float32Array(N);
-  var br = new Float32Array(N), bp = new Float32Array(N), ez = new Float32Array(N), ur = new Float32Array(N), up = new Float32Array(N);
+  var A0 = new Float32Array(N), ur = new Float32Array(N), up = new Float32Array(N); // A0: A one step earlier
+  var wa = new Float64Array(4), da = new Float64Array(4), wb = new Float64Array(4), db = new Float64Array(4), when = 1;
   var c4 = new Float64Array(4);
   var rad = [], mr = [], mp = [], eddies = [], DT = C / RS / 30; // the grid advances 30 times per second
   for (var i = 0; i < NR; i++) { rad[i] = Math.exp(i * DS); var f = flow(rad[i]); mr[i] = f[0]; mp[i] = f[1]; }
@@ -45,12 +53,12 @@
   function flow(r) { // mean radial and azimuthal speed / c
     var vk = Math.sqrt(.5 / r);
     if (r >= 3) return [-ALPHA * vk, vk];
-    var E = Math.sqrt(8 / 9), g = Math.pow(3 / r - 1, 1.5) / 3, q = Math.max(r, 1.0005), T = (E - g / q) / (1 - 1 / q);
+    var E = Math.sqrt(8 / 9), g = Math.pow(3 / r - 1, 1.5) / 3, q = Math.max(r, 1.0005), T = (E - g / Math.sqrt(q)) / (1 - 1 / q);
     return [-ALPHA * vk * (r - 1) / 2 - g / T, Math.sqrt(3) / r / T];
   }
   function level() { return +amp.value; }
   function eddy(q, old) {
-    q.r = Math.exp(Math.log(1.7) + Math.random() * Math.log(RC / 1.7)); q.f = 6.2832 * Math.random();
+    q.r = Math.exp(Math.log(3) + Math.random() * Math.log(RC / 3)); q.f = 6.2832 * Math.random();
     q.s = q.r * (.13 + .15 * Math.random()); // size
     q.a = Math.random() < .5 ? -1 : 1; q.b = Math.random() < .5 ? -1 : 1; // sense of rotation, polarity of the loop
     q.life = 18 + 22 * Math.random(); q.t = old ? q.life * Math.random() : 0; return q;
@@ -70,20 +78,24 @@
 
   function evolve() { // one time step of the flow and of the induction equation
     var U = level(), i, j, k;
-    psi.fill(0); src.fill(0);
+    psi.fill(0); src.fill(0); A0.set(A);
     eddies.forEach(function (q) {
       var m = flow(q.r); q.t += DT; q.r += m[0] * DT; q.f = (q.f + m[1] / q.r * DT) % 6.283185307;
       if (q.t > q.life || q.r < 1.3) eddy(q);
       var e = Math.sin(3.14159 * q.t / q.life); e *= e;
       if (U) { bump(psi, q.r, q.f, q.s, q.a * e * 1.65 * U * q.s); bump(src, q.r, q.f, q.s, q.b * e * 2 * 5.5 * U * q.s / q.life); }
     });
+    for (i = 0; rad[i] < 3; i++) { // eddies and loops fade inside the last stable orbit
+      var w = Math.pow((rad[i] - 1) / 2, 2);
+      for (k = i * NP; k < (i + 1) * NP; k++) { psi[k] *= w; src[k] *= w; }
+    }
     for (i = 0; i < NR; i++) {
       var r = rad[i], lo = Math.max(0, i - 1) * NP, hi = Math.min(NR - 1, i + 1) * NP, ds = (i === 0 || i === NR - 1 ? 1 : 2) * DS;
       for (j = 0; j < NP; j++) {
         k = i * NP + j;
         var jp = i * NP + (j + 1) % NP, jm = i * NP + (j + NP - 1) % NP;
-        var a = mr[i] + (psi[jp] - psi[jm]) / (2 * DP * r), b = mp[i] - (psi[hi + j] - psi[lo + j]) / (ds * r), v = Math.sqrt(a * a + b * b);
-        if (v > .9) { a *= .9 / v; b *= .9 / v; }
+        var a = mr[i] + (psi[jp] - psi[jm]) / (2 * DP * r), b = mp[i] - (psi[hi + j] - psi[lo + j]) / (ds * r), g = Math.min(1, 1 / Math.sqrt(r)), v = Math.sqrt((a + g) * (a + g) + b * b);
+        if (v > .95) { a = (a + g) * .95 / v - g; b *= .95 / v; } // local speed below c
         ur[k] = a; up[k] = b;
         // semi-Lagrangian step: fetch A where this plasma was one step ago (bicubic)
         var x = Math.min(NR - 1.001, Math.max(0, i - a / r * DT / DS)), y = j - b / r * DT / DP + NP;
@@ -96,13 +108,11 @@
       }
     }
     for (i = 0; i < NR; i++) {
-      r = rad[i]; lo = Math.max(0, i - 1) * NP; hi = Math.min(NR - 1, i + 1) * NP; ds = (i === 0 || i === NR - 1 ? 1 : 2) * DS;
+      r = rad[i]; lo = Math.max(0, i - 1) * NP; hi = Math.min(NR - 1, i + 1) * NP;
       for (j = 0; j < NP; j++) {
         k = i * NP + j; jp = i * NP + (j + 1) % NP; jm = i * NP + (j + NP - 1) % NP;
         var lap = i === 0 || i === NR - 1 ? 0 : ((A2[hi + j] - 2 * A2[k] + A2[lo + j]) / (DS * DS) + (A2[jp] - 2 * A2[k] + A2[jm]) / (DP * DP)) / (r * r);
         A[k] = i === NR - 1 ? r * Math.sin(j * DP) : A2[k] + ETA * r * lap * DT; // uniform field far away
-        br[k] = (A2[jp] - A2[jm]) / (2 * DP * r); bp[k] = -(A2[hi + j] - A2[lo + j]) / (ds * r);
-        ez[k] = -(ur[k] * bp[k] - up[k] * br[k]) - ETA * r * lap - src[k];
       }
     }
   }
@@ -112,18 +122,37 @@
     eddies = []; for (i = 0; i < 40; i++) { var q = eddy({}, true); eddies.push(q); bump(A, q.r, q.f, q.s, q.b * 5.5 * U * q.s); }
     for (i = 0; i < 60; i++) evolve();
   }
-  // bilinear sampling at a point in box units: sets fx, fy, fz (Bx, By, Ez/c) or vx, vy (plasma velocity / c)
+  function weights(t, w, d) { // cubic interpolation: weights of the four nodes, and of the derivative
+    w[0] = .5 * t * (-1 + t * (2 - t)); w[1] = 1 + .5 * t * t * (3 * t - 5); w[2] = .5 * t * (1 + t * (4 - 3 * t)); w[3] = .5 * t * t * (t - 1);
+    d[0] = .5 * (-1 + t * (4 - 3 * t)); d[1] = .5 * t * (9 * t - 10); d[2] = .5 * (1 + t * (8 - 9 * t)); d[3] = .5 * t * (3 * t - 2);
+  }
+  // Fields at a point in box units: Bx, By and Ez/c in fx, fy, fz. All three are derivatives of one smooth
+  // interpolation of A in space and time, so protons keep to their field lines and p_z + qA is conserved.
   var fx = 0, fy = 0, fz = 0, vx = 0, vy = 0;
-  function sample(px, py, wantV) {
+  function sample(px, py) {
     var x = (px - hx) / RS, y = (py - hy) / RS, r = Math.sqrt(x * x + y * y), c = x / r, s = y / r;
-    if (r >= RMAX) { fx = 1; fy = 0; fz = 0; vx = vy = 0; return; }
+    if (r >= RMAX) { fx = 1; fy = 0; fz = 0; return; }
+    var a = Math.max(0, Math.log(r) / DS), b = Math.atan2(y, x) / DP; if (b < 0) b += NP;
+    var i = Math.min(NR - 2, Math.floor(a)), j = Math.floor(b), Ar = 0, Af = 0, At = 0;
+    weights(a - i, wa, da); weights(b - j, wb, db);
+    for (var m = 0; m < 4; m++) {
+      var o = Math.min(NR - 1, Math.max(0, i + m - 1)) * NP;
+      for (var n = 0; n < 4; n++) {
+        var k = o + (j + n - 1 + NP) % NP, d = A[k] - A0[k], v = A0[k] + when * d;
+        Ar += da[m] * wb[n] * v; Af += wa[m] * db[n] * v; At += wa[m] * wb[n] * d;
+      }
+    }
+    var R = Af / DP / r, F = -Ar / DS / r;
+    fx = R * c - F * s; fy = R * s + F * c; fz = -At / DT;
+  }
+  function wind(px, py) { // plasma velocity / c at a point, in vx, vy (bilinear)
+    var x = (px - hx) / RS, y = (py - hy) / RS, r = Math.sqrt(x * x + y * y), c = x / r, s = y / r;
+    if (r >= RMAX) { vx = vy = 0; return; }
     var a = Math.max(0, Math.log(r) / DS), b = Math.atan2(y, x) / DP; if (b < 0) b += NP;
     var i = Math.min(NR - 2, Math.floor(a)), j = Math.floor(b) % NP, j1 = (j + 1) % NP, t = Math.min(1, a - i), u = b - Math.floor(b);
-    var k0 = i * NP + j, k1 = i * NP + j1, k2 = k0 + NP, k3 = k1 + NP, w0 = (1 - t) * (1 - u), w1 = (1 - t) * u, w2 = t * (1 - u), w3 = t * u;
-    var P = wantV ? ur : br, Q = wantV ? up : bp;
-    var R = w0 * P[k0] + w1 * P[k1] + w2 * P[k2] + w3 * P[k3], F = w0 * Q[k0] + w1 * Q[k1] + w2 * Q[k2] + w3 * Q[k3];
-    if (wantV) { vx = R * c - F * s; vy = R * s + F * c; return; }
-    fx = R * c - F * s; fy = R * s + F * c; fz = w0 * ez[k0] + w1 * ez[k1] + w2 * ez[k2] + w3 * ez[k3];
+    var k0 = i * NP + j, k1 = i * NP + j1, w0 = (1 - t) * (1 - u), w1 = (1 - t) * u, w2 = t * (1 - u), w3 = t * u;
+    var R = w0 * ur[k0] + w1 * ur[k1] + w2 * ur[k0 + NP] + w3 * ur[k1 + NP], F = w0 * up[k0] + w1 * up[k1] + w2 * up[k0 + NP] + w3 * up[k1 + NP];
+    vx = R * c - F * s; vy = R * s + F * c;
   }
 
   // ---- field lines: level curves of A
@@ -178,11 +207,21 @@
     p.u = m; p.v = q * Math.cos(f); p.w = q * Math.sin(f); // momentum / p0
     p.e = 0; p.t = []; return p;
   }
-  function push(p, h) { // Boris: half drift, half E kick, rotation about B, half E kick, half drift
-    var P = Math.hypot(p.u, p.v, p.w), k = C * h / RL0;
-    p.x += p.u / P * C * h / 2; p.y += p.v / P * C * h / 2;
-    sample(p.x, p.y); var m = Math.hypot(fx, fy);
-    p.w += fz * k / 2; P = Math.hypot(p.u, p.v, p.w);
+  function fall(p, h) { // motion for a time h: along p at c, while space falls inwards
+    var P = Math.hypot(p.u, p.v, p.w), x = p.x - hx, y = p.y - hy, r = Math.sqrt(x * x + y * y), g = Math.sqrt(RS / r) / r;
+    p.x += (p.u / P - g * x) * C * h; p.y += (p.v / P - g * y) * C * h;
+  }
+  function pull(p, h) { // gravity acting on the momentum
+    var x = (p.x - hx) / RS, y = (p.y - hy) / RS, r2 = x * x + y * y, k = Math.pow(r2, -.75) * C * h / RS, d = 1.5 * (p.u * x + p.v * y) / r2;
+    p.u += k * (p.u - d * x); p.v += k * (p.v - d * y);
+  }
+  function push(p, h) { // half motion, half gravity, Boris (half E, rotation about B, half E), half gravity, half motion
+    var k = C * h / RL0, P;
+    fall(p, h / 2); pull(p, h / 2);
+    sample(p.x, p.y);
+    var m = Math.hypot(fx, fy), x = p.x - hx, y = p.y - hy, r = Math.sqrt(x * x + y * y);
+    var e = (fz - Math.sqrt(RS / r) * (x * fy - y * fx) / r) * k / 2; // electric field in the free-falling frame
+    p.w += e; P = Math.hypot(p.u, p.v, p.w);
     if (m > 1e-9) {
       var bx = fx / m, by = fy / m, t = -m * k / P, c = Math.cos(t), s = Math.sin(t);
       var u = p.u, v = p.v, w = p.w, d = (u * bx + v * by) * (1 - c);
@@ -190,9 +229,8 @@
       p.v = v * c - bx * w * s + by * d;
       p.w = w * c + (bx * v - by * u) * s;
     }
-    p.w += fz * k / 2; P = Math.hypot(p.u, p.v, p.w);
-    p.x += p.u / P * C * h / 2; p.y += p.v / P * C * h / 2;
-    p.e = Math.log(P);
+    p.w += e; pull(p, h / 2); fall(p, h / 2);
+    p.e = Math.log(Math.hypot(p.u, p.v, p.w));
   }
   function out_(p) {
     var X = p.x * S, Y = p.y * S;
@@ -249,7 +287,10 @@
     var keep = Math.round((q.nu ? 70 : 44) / (C / 60 * S)) * 2 + 2;
     q.d += C / 60;
     if (!q.gone) {
-      fly(q, C / 120); fly(q, C / 120); q.t.push(q.x * S, q.y * S);
+      for (var i = 0; i < 2; i++) { // coordinate speed of light along the path
+        var r = hole(q), g = Math.sqrt(RS / r), c = (q.u * (q.x - hx) + q.v * (q.y - hy)) / r;
+        fly(q, C / 120 * (Math.sqrt(Math.max(0, 1 - g * g * (1 - c * c))) - g * c));
+      } q.t.push(q.x * S, q.y * S);
       if (hole(q) < RS) q.gone = true;
     } else q.t.splice(0, 2); // swallowed: the tail follows
     if (q.t.length > keep) q.t.splice(0, 2);
@@ -267,7 +308,7 @@
     q.x = hx + r * Math.cos(a); q.y = hy + r * Math.sin(a); q.t = []; q.n = Math.floor(5 * Math.random()); return q;
   }
   function drift(q) {
-    sample(q.x, q.y, true); q.x += vx * C / 60; q.y += vy * C / 60;
+    wind(q.x, q.y); q.x += vx * C / 60; q.y += vy * C / 60;
     if (q.n++ % 5 === 0) { q.t.push(q.x, q.y); if (q.t.length > 26) q.t.splice(0, 2); }
     var r = hole(q) / RS; if (r < 1 || r > RC + 1.5) feed(q);
   }
@@ -310,8 +351,13 @@
   function advance(n) {
     var h = 1 / 60 / SUB, i, s;
     while (n--) {
-      if (tick++ % 2 === 0) evolve();
-      for (i = 0; i < parts.length; i++) { for (s = 0; s < SUB; s++) push(parts[i], h); step(parts[i]); }
+      if (tick % 2 === 0) evolve();
+      for (s = 0; s < SUB; s++) { // time within the current grid step
+        when = (tick % 2 + (s + .5) / SUB) / 2;
+        for (i = 0; i < parts.length; i++) push(parts[i], h);
+      }
+      tick++;
+      for (i = 0; i < parts.length; i++) step(parts[i]);
       rays = rays.filter(stepRay);
       for (i = 0; i < dust.length; i++) drift(dust[i]);
     }
