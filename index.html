@@ -10,7 +10,7 @@
 <meta property="og:description" content="Particle acceleration, gamma rays and neutrinos from the surroundings of supermassive black holes.">
 <meta name="theme-color" content="#004E7C">
 <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' fill='%23004E7C'/%3E%3Cpath d='M2 20c7-14 12 8 18-3s7-6 10-5' fill='none' stroke='%239AD0F0' stroke-width='2.5'/%3E%3Ccircle cx='20' cy='17' r='4' fill='%23F0E442'/%3E%3C/svg%3E">
-<link rel="stylesheet" href="style.css?v=aca7b705">
+<link rel="stylesheet" href="style.css?v=58a692cd">
 </head>
 <body>
 <a class="skip" href="#research">Skip to content</a>
@@ -29,15 +29,15 @@
     <p class="post">PhD student, Theory group, <a href="https://apc.u-paris.fr/">AstroParticule et Cosmologie</a>, Université Paris Cité and CNRS</p>
   </div>
   <figure>
-    <canvas id="field" role="img" aria-label="Animated drawing of magnetic field lines with protons gyrating around them. Protons brighten as they gain energy; the most energetic emit photons and neutrinos."></canvas>
+    <canvas id="field" role="img" aria-label="Animated drawing of the hot plasma around a black hole. The plasma spirals inwards and twists the magnetic field lines, and protons moving with them brighten as they gain energy. The most energetic emit photons and neutrinos."></canvas>
     <figcaption>
       <div class="controls">
-        <label for="amp">Turbulence strength, <i>δB</i>/<i>B</i><sub>0</sub></label>
-        <input id="amp" type="range" min="0" max="3" step="0.1" value="1.2">
-        <output id="ampv" for="amp">1.2</output>
+        <label for="amp">Turbulent speed, <i>δu</i>/<i>c</i></label>
+        <input id="amp" type="range" min="0" max="0.6" step="0.05" value="0.3">
+        <output id="ampv" for="amp">0.30</output>
         <button id="play" type="button">Pause</button>
       </div>
-      <p>Protons gyrate around the lines of a synthetic, moving 2D magnetic field, whose electric field accelerates them (blue to yellow). The most energetic ones hit ambient light and lose energy to a <span class="ph">photon</span>, soon absorbed, and a <span class="nu">neutrino</span>, which escapes. This is a sketch, not to scale.</p>
+      <p>Hot plasma (<span class="di">orange</span>) swirls into a black hole, dragging and twisting the magnetic field lines. Protons ride along and gain energy from the moving field (blue to yellow). The most energetic ones hit ambient light and lose energy to a <span class="ph">photon</span>, soon absorbed, and a <span class="nu">neutrino</span>, whose path the black hole bends. This is a sketch, not to scale.</p>
     </figcaption>
   </figure>
 </header>
@@ -166,7 +166,7 @@
     <p class="profiles"><a href="https://orcid.org/0009-0008-9453-6266">ORCID</a> <a href="https://www.linkedin.com/in/s%C3%A9bastien-le-bihan-22b72b201/">LinkedIn</a></p>
   </div>
 </footer>
-<script src="field.js?v=7972dcf2"></script>
+<script src="field.js?v=52ebba83"></script>
 <script src="metrics.js?v=98df4fbe"></script>
 </body>
 </html>
