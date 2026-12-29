@@ -4,7 +4,18 @@
   var box = document.getElementById('metrics'), plot = document.getElementById('m-plot');
   if (!box || !plot) return;
   var API = 'https://inspirehep.net/api/literature?size=1000&q=', NS = 'http://www.w3.org/2000/svg';
-  var dates = plot.dataset.dates.split(' '), end = plot.dataset.asof, width = 0;
+  var pick = document.getElementById('m-pick'), end = plot.dataset.asof, width = 0;
+  // one entry per paper: { id: arXiv number, title, dates of the citing papers }
+  var papers = JSON.parse(document.getElementById('m-data').textContent);
+
+  function fill() { // rebuild the menu, keeping the current choice
+    var keep = pick.value;
+    pick.textContent = '';
+    [{ id: '', title: 'All papers' }].concat(papers).forEach(function (p) {
+      var o = document.createElement('option'); o.value = p.id; o.textContent = p.title; pick.appendChild(o);
+    });
+    pick.value = papers.some(function (p) { return p.id === keep; }) ? keep : '';
+  }
 
   function set(id, v) { document.getElementById(id).textContent = v; }
   function cites(n) { return n + (n === 1 ? ' citation' : ' citations'); }
@@ -20,10 +31,14 @@
   }
 
   function draw() {
-    width = plot.clientWidth; if (!width || !dates.length) return;
-    var ts = dates.map(time).sort(function (a, b) { return a - b; }), n = ts.length;
+    width = plot.clientWidth; if (!width) return;
+    function sorted(l) { return l.map(time).sort(function (a, b) { return a - b; }); }
+    var every = sorted([].concat.apply([], papers.map(function (p) { return p.dates; })));
+    var one = papers.filter(function (p) { return p.id === pick.value; })[0], ts = one ? sorted(one.dates) : every, n = ts.length;
+    if (!n) { plot.textContent = 'No citations yet.'; return; }
     var W = width, H = 210, L = 30, R = 40, T = 14, B = 30;
-    var a = new Date(ts[0]), t0 = Date.UTC(a.getUTCFullYear(), a.getUTCMonth(), 1), t1 = Math.max(time(end), ts[n - 1]);
+    // the time axis is the same for every choice, so graphs can be compared
+    var a = new Date(every[0]), t0 = Date.UTC(a.getUTCFullYear(), a.getUTCMonth(), 1), t1 = Math.max(time(end), every[every.length - 1]);
     if (t1 - t0 < 864e5 * 28) t1 = t0 + 864e5 * 28;
     var stepY = [1, 2, 5, 10, 20, 50, 100, 200, 500, 1000, 2000, 5000].filter(function (s) { return n / s <= 4; })[0] || Math.ceil(n / 4);
     var top = Math.ceil(n / stepY) * stepY;
@@ -31,7 +46,7 @@
     function Y(v) { return H - B - v / top * (H - T - B); }
     plot.textContent = '';
     var s = el('svg', { width: W, height: H, viewBox: '0 0 ' + W + ' ' + H, role: 'img', tabindex: 0,
-      'aria-label': 'Cumulative citations: 1 on ' + day(ts[0], FULL) + ', ' + n + ' on ' + day(t1, FULL) + '. Use the arrow keys to step through citations.' }, plot);
+      'aria-label': (one ? one.title : 'All papers') + ', cumulative citations: 1 on ' + day(ts[0], FULL) + ', ' + n + ' on ' + day(t1, FULL) + '. Use the arrow keys to step through citations.' }, plot);
     for (var v = 0; v <= top; v += stepY) {
       el('line', { x1: L, x2: W - R, y1: Y(v), y2: Y(v), class: v ? 'grid' : 'base' }, s);
       el('text', { x: L - 8, y: Y(v) + 5, 'text-anchor': 'end' }, s, v);
@@ -77,7 +92,8 @@
       show(X(ts[at - 1]), ts[at - 1], at);
     });
   }
-  draw();
+  fill(); draw();
+  pick.addEventListener('change', draw);
   addEventListener('resize', function () { if (plot.clientWidth !== width) draw(); });
 
   function get(q, fields) {
@@ -86,14 +102,17 @@
       .then(function (d) { return d.hits.hits.map(function (x) { return x.metadata; }); });
   }
   if (!window.fetch) return;
-  get('a ' + box.dataset.author, 'control_number,arxiv_eprints.value,citation_count,authors.ids').then(function (recs) {
+  get('a ' + box.dataset.author, 'control_number,arxiv_eprints.value,citation_count,authors.ids,titles.title').then(function (recs) {
     if (!recs.length) return;
-    var cited = recs.filter(function (m) { return m.citation_count; });
     // dates of the citing papers, one paper at a time to stay under INSPIRE's rate limit
-    return cited.reduce(function (p, m) {
+    return recs.reduce(function (p, m) {
       return p.then(function (all) {
+        var paper = { id: ((m.arxiv_eprints || [])[0] || {}).value || String(m.control_number), title: m.titles[0].title, dates: [] };
+        all.push(paper);
+        if (!m.citation_count) return all;
         return get('refersto:recid:' + m.control_number, 'earliest_date').then(function (c) {
-          return all.concat(c.map(function (x) { return x.earliest_date; }).filter(Boolean));
+          paper.dates = c.map(function (x) { return x.earliest_date; }).filter(Boolean);
+          return all;
         });
       });
     }, Promise.resolve([])).then(function (all) {
@@ -110,7 +129,7 @@
           if (a) a.textContent = cites(m.citation_count || 0);
         });
       });
-      end = new Date().toISOString().slice(0, 10); dates = all;
+      end = new Date().toISOString().slice(0, 10); papers = all; fill();
       set('m-date', day(time(end), FULL)); draw();
     });
   }).catch(function () { /* keep the figures already on the page */ });
