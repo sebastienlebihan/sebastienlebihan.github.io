@@ -47,6 +47,24 @@ h2{font:700 clamp(2rem,3.2vw,2.75rem)/1 var(--sans);letter-spacing:-.02em;color:
 .body{max-width:46rem}
 h3{font:600 1.3rem/1.3 var(--sans);margin-bottom:.4rem}
 .prose p+h3{margin-top:2.25rem}
+#metrics{margin-bottom:2.75rem;padding-bottom:1.5rem;border-bottom:1px solid var(--line);font-family:var(--sans)}
+#metrics dl{display:flex;flex-wrap:wrap;gap:.75rem 2.5rem;margin:0 0 .6rem}
+#metrics dl div{display:flex;flex-direction:column-reverse}
+#metrics dt{font-size:1rem;line-height:1.4}
+#metrics dd{margin:0;font-size:1.75rem;font-weight:600;line-height:1.2;color:var(--deep);font-variant-numeric:tabular-nums}
+#metrics h3{font-size:1.0625rem;margin:1.5rem 0 .5rem}
+#m-plot{position:relative;margin-bottom:.6rem}
+#m-plot svg{display:block;overflow:visible;touch-action:pan-y}
+#m-plot text{font:400 .9375rem var(--sans);fill:var(--soft);font-variant-numeric:tabular-nums}
+#m-plot .last{font-weight:600;fill:var(--ink)}
+#m-plot .grid{stroke:var(--line);stroke-opacity:.6}
+#m-plot .base{stroke:var(--soft);stroke-opacity:.6}
+#m-plot .line{fill:none;stroke:var(--blue);stroke-width:2;stroke-linejoin:round}
+#m-plot .area{fill:var(--blue);fill-opacity:.1}
+#m-plot .dot{fill:var(--blue);stroke:#fff;stroke-width:2}
+#m-plot .rule{stroke:var(--soft);stroke-width:1}
+.tip{position:absolute;top:-1.1rem;padding:.3rem .6rem;background:var(--ink);color:#fff;font-size:.9375rem;line-height:1.35;white-space:nowrap;pointer-events:none}
+#metrics p{font-size:1rem;color:var(--soft)}
 .pubs{list-style:none}
 .pubs li+li{margin-top:1.75rem;padding-top:1.75rem;border-top:1px solid var(--line)}
 .pubs h3{text-wrap:balance}
