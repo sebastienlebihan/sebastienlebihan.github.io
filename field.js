@@ -205,7 +205,7 @@
     p.x = hx + r * Math.cos(a); p.y = hy + r * Math.sin(a);
     var m = 2 * Math.random() - 1, f = 6.2832 * Math.random(), q = Math.sqrt(1 - m * m);
     p.u = m; p.v = q * Math.cos(f); p.w = q * Math.sin(f); // momentum / p0
-    p.e = 0; p.t = []; return p;
+    p.e = 0; return p;
   }
   function fall(p, h) { // motion for a time h: along p at c, while space falls inwards
     var P = Math.hypot(p.u, p.v, p.w), x = p.x - hx, y = p.y - hy, r = Math.sqrt(x * x + y * y), g = Math.sqrt(RS / r) / r;
@@ -298,7 +298,6 @@
   }
   function step(p) {
     if (p.e > ETH && Math.random() < RATE / 60) interact(p);
-    p.t.push(p.x * S, p.y * S); if (p.t.length > 120) p.t.splice(0, 2);
     if (out_(p) || p.e < -2 || hole(p) < RS) spawn(p);
   }
 
@@ -313,7 +312,7 @@
     var r = hole(q) / RS; if (r < 1 || r > RC + 1.5) feed(q);
   }
   function drawDust() {
-    ctx.lineWidth = 1.8; ctx.strokeStyle = '#FFB347';
+    ctx.lineWidth = 1.4; ctx.strokeStyle = '#FFB347';
     dust.forEach(function (q) {
       var t = q.t; if (t.length < 4) return;
       ctx.beginPath(); for (var i = 0; i < t.length; i += 2) i ? ctx.lineTo(t[i] * S, t[i + 1] * S) : ctx.moveTo(t[i] * S, t[i + 1] * S);
@@ -340,11 +339,8 @@
     ctx.clearRect(0, 0, W, H); drawGlow(); ctx.drawImage(lines, 0, 0, W, H);
     ctx.lineCap = 'round'; drawDust(); drawRays();
     parts.forEach(function (p) {
-      var c = colour(p.e), R = 1.8 + Math.max(0, Math.min(p.e, 3)) * 1.1, q = p.t;
-      ctx.strokeStyle = c; ctx.fillStyle = c; ctx.lineWidth = R * .8; ctx.globalAlpha = .45;
-      ctx.beginPath(); for (var i = 0; i < q.length; i += 2) i ? ctx.lineTo(q[i], q[i + 1]) : ctx.moveTo(q[i], q[i + 1]);
-      ctx.stroke(); ctx.globalAlpha = 1;
-      ctx.beginPath(); ctx.arc(p.x * S, p.y * S, R, 0, 6.2832); ctx.fill();
+      ctx.fillStyle = colour(p.e); // plain points, no trail
+      ctx.beginPath(); ctx.arc(p.x * S, p.y * S, 1.6 + Math.max(0, Math.min(p.e, 3)) * .8, 0, 6.2832); ctx.fill();
     });
     drawHole();
   }
@@ -381,7 +377,7 @@
     if (!eddies.length) reset();
     parts = []; rays = []; dust = [];
     for (i = left ? 70 : 36; i--;) parts.push(spawn({}));
-    for (i = left ? 110 : 70; i--;) dust.push(feed({}, true));
+    for (i = left ? 380 : 200; i--;) dust.push(feed({}, true));
     advance(120); drawLines(); draw(); go();
   }
   amp.addEventListener('input', function () {
